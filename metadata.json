@@ -1,0 +1,6 @@
+{
+  "name": "Intraverse Studio",
+  "description": "Your Universe. Your Music. Personal Music Operating System & Songwriting Studio with Album Workspaces, Sound Lab, PCM Audio Analysis, and Focus Mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

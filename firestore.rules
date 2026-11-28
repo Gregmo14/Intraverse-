@@ -1,0 +1,429 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidIntList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is int);
+    }
+
+    function isValidUniverse(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 60 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 600)) &&
+             (!('rulesSummary' in data) || (data.rulesSummary is string && data.rulesSummary.size() <= 1500)) &&
+             (!('exclusions' in data) || isValidStringList(data.exclusions, 20)) &&
+             data.protectedUniverse is bool &&
+             data.systemDefault is bool &&
+             (!('accentHex' in data) || (data.accentHex is string && data.accentHex.size() <= 16)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTrack(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             (!('localUri' in data) || (data.localUri is string && data.localUri.size() <= 1000)) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             (!('artist' in data) || (data.artist is string && data.artist.size() <= 120)) &&
+             (!('album' in data) || (data.album is string && data.album.size() <= 120)) &&
+             (!('genre' in data) || (data.genre is string && data.genre.size() <= 80)) &&
+             (!('durationMs' in data) || (data.durationMs is int && data.durationMs >= 0)) &&
+             (!('folderPath' in data) || (data.folderPath is string && data.folderPath.size() <= 500)) &&
+             data.favorite is bool &&
+             data.playCount is int && data.playCount >= 0 &&
+             (!('lastPlayedAtMs' in data) || (data.lastPlayedAtMs is int && data.lastPlayedAtMs >= 0)) &&
+             (!('bpm' in data) || (data.bpm is number && data.bpm >= 0 && data.bpm <= 350)) &&
+             (!('musicalKey' in data) || (data.musicalKey is string && data.musicalKey.size() <= 32)) &&
+             (!('energyScore' in data) || (data.energyScore is number && data.energyScore >= 0 && data.energyScore <= 1)) &&
+             data.energyLevel in ['UNANALYZED', 'LOW', 'MID', 'HIGH'] &&
+             data.bpmSource in ['UNAVAILABLE', 'DETECTED', 'MANUAL'] &&
+             data.keySource in ['UNAVAILABLE', 'DETECTED', 'MANUAL'] &&
+             data.energySource in ['UNAVAILABLE', 'DETECTED', 'MANUAL'] &&
+             (!('guitarTuning' in data) || (data.guitarTuning is string && data.guitarTuning.size() <= 40)) &&
+             (!('timeSignature' in data) || (data.timeSignature is string && data.timeSignature.size() <= 16)) &&
+             (!('characteristicTags' in data) || isValidStringList(data.characteristicTags, 25)) &&
+             (!('lyrics' in data) || (data.lyrics is string && data.lyrics.size() <= 12000)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 3000)) &&
+             (!('bundledAsset' in data) || data.bundledAsset is bool) &&
+             (!('songIdentityId' in data) || (data.songIdentityId is string && data.songIdentityId.size() <= 128)) &&
+             (!('recordingFingerprintId' in data) || (data.recordingFingerprintId is string && data.recordingFingerprintId.size() <= 128)) &&
+             (!('identityLayer' in data) || data.identityLayer in ['UNLINKED', 'SAME_RECORDING', 'SAME_SONG_DIFFERENT_RECORDING', 'SIMILAR_SONG']) &&
+             (!('versionType' in data) || data.versionType in ['ORIGINAL', 'REMIX', 'EXTENDED_MIX', 'RADIO_EDIT', 'LIVE', 'ACOUSTIC', 'COVER', 'INSTRUMENTAL', 'KARAOKE', 'REMASTER', 'SPED_UP', 'SLOWED_REVERB', 'ALTERNATE_RECORDING', 'DEMO', 'EXPLICIT_EDIT', 'CLEAN_EDIT']) &&
+             (!('familyRole' in data) || data.familyRole in ['RECORDINGS', 'LIVE', 'EXPORTS', 'REFERENCES']) &&
+             (!('confidenceTier' in data) || data.confidenceTier in ['AUTOMATIC', 'SUGGESTED_MATCH', 'MANUAL_REVIEW']) &&
+             (!('versionConfidence' in data) || (data.versionConfidence is number && data.versionConfidence >= 0 && data.versionConfidence <= 1)) &&
+             (!('versionMatchStatus' in data) || data.versionMatchStatus in ['UNSCANNED', 'AUTO_GROUPED', 'SUGGESTED', 'MANUAL_REVIEW', 'CONFIRMED', 'REJECTED']) &&
+             (!('evolutionStage' in data) || (data.evolutionStage is string && data.evolutionStage.size() <= 80)) &&
+             (!('audioFingerprintHex' in data) || (data.audioFingerprintHex is string && data.audioFingerprintHex.size() <= 512)) &&
+             (!('chromaSignature' in data) || (data.chromaSignature is string && data.chromaSignature.size() <= 256)) &&
+             (!('composer' in data) || (data.composer is string && data.composer.size() <= 160)) &&
+             (!('isrc' in data) || (data.isrc is string && data.isrc.size() <= 32)) &&
+             (!('musicBrainzRecordingId' in data) || (data.musicBrainzRecordingId is string && data.musicBrainzRecordingId.size() <= 64)) &&
+             (!('musicBrainzWorkId' in data) || (data.musicBrainzWorkId is string && data.musicBrainzWorkId.size() <= 64)) &&
+             (!('detectionMethodSummary' in data) || (data.detectionMethodSummary is string && data.detectionMethodSummary.size() <= 1200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSongIdentity(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)) &&
+             data.canonicalTitle is string && data.canonicalTitle.size() >= 1 && data.canonicalTitle.size() <= 160 &&
+             (!('primaryArtist' in data) || (data.primaryArtist is string && data.primaryArtist.size() <= 120)) &&
+             (!('canonicalTrackId' in data) || (data.canonicalTrackId is string && data.canonicalTrackId.size() <= 128)) &&
+             (!('composer' in data) || (data.composer is string && data.composer.size() <= 160)) &&
+             (!('musicalWorkId' in data) || (data.musicalWorkId is string && data.musicalWorkId.size() <= 64)) &&
+             (!('familyNotes' in data) || (data.familyNotes is string && data.familyNotes.size() <= 2000)) &&
+             (!('evolutionSummary' in data) || (data.evolutionSummary is string && data.evolutionSummary.size() <= 2000)) &&
+             (!('evolutionStages' in data) || isValidStringList(data.evolutionStages, 40)) &&
+             (!('relatedSongLinks' in data) || isValidStringList(data.relatedSongLinks, 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlaylist(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             data.crossover is bool &&
+             data.collectionType in ['PLAYLIST', 'COLLECTION'] &&
+             (!('parentCollectionId' in data) || (data.parentCollectionId is string && data.parentCollectionId.size() <= 128)) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 500)) &&
+             isValidStringList(data.trackIds, 200) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSoundLabSet(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             (!('trackAId' in data) || (data.trackAId is string && data.trackAId.size() <= 128)) &&
+             (!('trackBId' in data) || (data.trackBId is string && data.trackBId.size() <= 128)) &&
+             data.loopStartMs is int && data.loopStartMs >= 0 &&
+             data.loopEndMs is int && data.loopEndMs >= 0 &&
+             data.comparisonFocus is string && data.comparisonFocus.size() >= 1 && data.comparisonFocus.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSoundLabNote(data, userId, setId) {
+      return data.userId is string && data.userId == userId &&
+             data.setId is string && data.setId == setId &&
+             (!('trackId' in data) || (data.trackId is string && data.trackId.size() <= 128)) &&
+             data.timestampMs is int && data.timestampMs >= 0 &&
+             data.category in ['GUITARS', 'DRUMS', 'VOCALS', 'MELODIES', 'BREAKDOWNS', 'PRODUCTION', 'SONGWRITING'] &&
+             (!('sectionTag' in data) || (data.sectionTag is string && data.sectionTag.size() <= 60)) &&
+             data.noteText is string && data.noteText.size() >= 1 && data.noteText.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlbum(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             data.catalogueGroup is string && data.catalogueGroup.size() >= 1 && data.catalogueGroup.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.releaseFormat in ['EP', 'ALBUM', 'MIXTAPE', 'COMPILATION'] &&
+             data.status in ['CONCEPT', 'WRITING', 'PRE_PRODUCTION', 'RECORDING', 'MIXING', 'MASTERED', 'RELEASED'] &&
+             (!('concept' in data) || (data.concept is string && data.concept.size() <= 1500)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+             (!('albumNotes' in data) || (data.albumNotes is string && data.albumNotes.size() <= 6000)) &&
+             (!('artworkNotes' in data) || (data.artworkNotes is string && data.artworkNotes.size() <= 2000)) &&
+             (!('releaseNotes' in data) || (data.releaseNotes is string && data.releaseNotes.size() <= 3000)) &&
+             data.targetTrackCount is int && data.targetTrackCount >= 1 && data.targetTrackCount <= 60 &&
+             (!('themes' in data) || isValidStringList(data.themes, 30)) &&
+             (!('songThemeMap' in data) || (data.songThemeMap is map && data.songThemeMap.size() <= 100)) &&
+             isValidStringList(data.trackIds, 100) &&
+             (!('referenceTrackIds' in data) || isValidStringList(data.referenceTrackIds, 50)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlbumVersion(data, userId, albumId) {
+      return data.userId is string && data.userId == userId &&
+             data.albumId is string && data.albumId == albumId &&
+             data.versionNumber is int && data.versionNumber >= 1 &&
+             data.editionLabel is string && data.editionLabel.size() >= 1 && data.editionLabel.size() <= 80 &&
+             isValidStringList(data.trackIdsSnapshot, 100) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             (!('albumId' in data) || (data.albumId is string && data.albumId.size() <= 128)) &&
+             data.catalogueGroup is string && data.catalogueGroup.size() >= 1 && data.catalogueGroup.size() <= 60 &&
+             data.releaseType in ['SINGLE', 'EP', 'ALBUM', 'UNRELEASED', 'INSTRUMENTAL', 'DEMO', 'ALTERNATE', 'ARCHIVED'] &&
+             (!('songStatus' in data) || data.songStatus in ['DRAFT', 'IN_PROGRESS', 'COMPLETE']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('concept' in data) || (data.concept is string && data.concept.size() <= 1000)) &&
+             (!('currentLyrics' in data) || (data.currentLyrics is string && data.currentLyrics.size() <= 20000)) &&
+             (!('songStructure' in data) || (data.songStructure is string && data.songStructure.size() <= 3000)) &&
+             (!('instrumentalDirection' in data) || (data.instrumentalDirection is string && data.instrumentalDirection.size() <= 3000)) &&
+             (!('vocalDirection' in data) || (data.vocalDirection is string && data.vocalDirection.size() <= 3000)) &&
+             (!('productionDirection' in data) || (data.productionDirection is string && data.productionDirection.size() <= 3000)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 4000)) &&
+             (!('referenceTrackIds' in data) || isValidStringList(data.referenceTrackIds, 50)) &&
+             (!('crossoverUniverseIds' in data) || isValidStringList(data.crossoverUniverseIds, 20)) &&
+             (!('targetBpm' in data) || (data.targetBpm is int && data.targetBpm >= 0 && data.targetBpm <= 350)) &&
+             (!('targetKey' in data) || (data.targetKey is string && data.targetKey.size() <= 32)) &&
+             (!('demoCount' in data) || (data.demoCount is int && data.demoCount >= 0)) &&
+             (!('revisionCount' in data) || (data.revisionCount is int && data.revisionCount >= 0)) &&
+             (!('estimatedDurationMs' in data) || (data.estimatedDurationMs is int && data.estimatedDurationMs >= 0)) &&
+             (!('arScores' in data) || isValidIntList(data.arScores, 13)) &&
+             (!('arStrengths' in data) || (data.arStrengths is string && data.arStrengths.size() <= 2000)) &&
+             (!('arWeaknesses' in data) || (data.arWeaknesses is string && data.arWeaknesses.size() <= 2000)) &&
+             (!('arOpportunities' in data) || (data.arOpportunities is string && data.arOpportunities.size() <= 2000)) &&
+             (!('arGenrePositioning' in data) || (data.arGenrePositioning is string && data.arGenrePositioning.size() <= 1000)) &&
+             (!('arReferenceComparisons' in data) || (data.arReferenceComparisons is string && data.arReferenceComparisons.size() <= 1000)) &&
+             (!('arRepeatListen' in data) || (data.arRepeatListen is string && data.arRepeatListen.size() <= 500)) &&
+             (!('arReleaseReadiness' in data) || (data.arReleaseReadiness is string && data.arReleaseReadiness.size() <= 40)) &&
+             (!('arHonestAssessment' in data) || (data.arHonestAssessment is string && data.arHonestAssessment.size() <= 2000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLyricRevision(data, userId, projectId) {
+      return data.userId is string && data.userId == userId &&
+             data.projectId is string && data.projectId == projectId &&
+             data.versionNumber is int && data.versionNumber >= 1 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.lyricsText is string && data.lyricsText.size() <= 20000 &&
+             (!('changeNote' in data) || (data.changeNote is string && data.changeNote.size() <= 400)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidDemoTake(data, userId, projectId) {
+      return data.userId is string && data.userId == userId &&
+             data.projectId is string && data.projectId == projectId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.takeType in ['VOCAL', 'INSTRUMENTAL', 'FULL_DEMO', 'ALT_MIX'] &&
+             data.localFilePath is string && data.localFilePath.size() >= 1 && data.localFilePath.size() <= 500 &&
+             data.durationMs is int && data.durationMs >= 0 &&
+             (!('bpmAtRecording' in data) || (data.bpmAtRecording is int && data.bpmAtRecording >= 0 && data.bpmAtRecording <= 350)) &&
+             data.lockedOriginal is bool && data.lockedOriginal == true &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidInfluence(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.universeId is string && data.universeId.size() >= 1 && data.universeId.size() <= 128 &&
+             data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 100 &&
+             (!('albumOrSong' in data) || (data.albumOrSong is string && data.albumOrSong.size() <= 140)) &&
+             isValidStringList(data.characteristicTags, 25) &&
+             (!('vocalStyleTags' in data) || isValidStringList(data.vocalStyleTags, 15)) &&
+             (!('guitarToneTags' in data) || isValidStringList(data.guitarToneTags, 15)) &&
+             (!('structureNotes' in data) || (data.structureNotes is string && data.structureNotes.size() <= 1000)) &&
+             (!('studyNotes' in data) || (data.studyNotes is string && data.studyNotes.size() <= 2000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/universes/{universeId} {
+      allow get: if isOwner(userId) && isValidId(universeId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(universeId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'slug', 'protectedUniverse', 'systemDefault', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'slug', 'description', 'rulesSummary', 'exclusions', 'protectedUniverse', 'systemDefault', 'accentHex', 'createdAt', 'updatedAt']) &&
+                       isValidUniverse(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(universeId) &&
+                       isValidUniverse(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'rulesSummary', 'exclusions', 'protectedUniverse', 'accentHex', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(universeId) && existing().protectedUniverse == false;
+    }
+
+    match /users/{userId}/tracks/{trackId} {
+      allow get: if isOwner(userId) && isValidId(trackId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(trackId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'title', 'favorite', 'playCount', 'energyLevel', 'bpmSource', 'keySource', 'energySource', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'localUri', 'title', 'artist', 'album', 'genre', 'durationMs', 'folderPath', 'favorite', 'playCount', 'lastPlayedAtMs', 'bpm', 'musicalKey', 'energyScore', 'energyLevel', 'bpmSource', 'keySource', 'energySource', 'guitarTuning', 'timeSignature', 'characteristicTags', 'lyrics', 'notes', 'bundledAsset', 'songIdentityId', 'recordingFingerprintId', 'identityLayer', 'versionType', 'familyRole', 'confidenceTier', 'versionConfidence', 'versionMatchStatus', 'evolutionStage', 'audioFingerprintHex', 'chromaSignature', 'composer', 'isrc', 'musicBrainzRecordingId', 'musicBrainzWorkId', 'detectionMethodSummary', 'createdAt', 'updatedAt']) &&
+                       isValidTrack(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(trackId) &&
+                       isValidTrack(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'localUri', 'title', 'artist', 'album', 'genre', 'durationMs', 'folderPath', 'favorite', 'playCount', 'lastPlayedAtMs', 'bpm', 'musicalKey', 'energyScore', 'energyLevel', 'bpmSource', 'keySource', 'energySource', 'guitarTuning', 'timeSignature', 'characteristicTags', 'lyrics', 'notes', 'songIdentityId', 'recordingFingerprintId', 'identityLayer', 'versionType', 'familyRole', 'confidenceTier', 'versionConfidence', 'versionMatchStatus', 'evolutionStage', 'audioFingerprintHex', 'chromaSignature', 'composer', 'isrc', 'musicBrainzRecordingId', 'musicBrainzWorkId', 'detectionMethodSummary', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(trackId);
+    }
+
+    match /users/{userId}/songIdentities/{identityId} {
+      allow get: if isOwner(userId) && isValidId(identityId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(identityId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'canonicalTitle', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'projectId', 'canonicalTitle', 'primaryArtist', 'canonicalTrackId', 'composer', 'musicalWorkId', 'familyNotes', 'evolutionSummary', 'evolutionStages', 'relatedSongLinks', 'createdAt', 'updatedAt']) &&
+                       isValidSongIdentity(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(identityId) &&
+                       isValidSongIdentity(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'projectId', 'canonicalTitle', 'primaryArtist', 'canonicalTrackId', 'composer', 'musicalWorkId', 'familyNotes', 'evolutionSummary', 'evolutionStages', 'relatedSongLinks', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(identityId);
+    }
+
+    match /users/{userId}/playlists/{playlistId} {
+      allow get: if isOwner(userId) && isValidId(playlistId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(playlistId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'crossover', 'collectionType', 'name', 'trackIds', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'crossover', 'collectionType', 'parentCollectionId', 'name', 'description', 'trackIds', 'createdAt', 'updatedAt']) &&
+                       isValidPlaylist(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(playlistId) &&
+                       isValidPlaylist(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'crossover', 'collectionType', 'parentCollectionId', 'name', 'description', 'trackIds', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(playlistId);
+    }
+
+    match /users/{userId}/soundLabSets/{setId} {
+      allow get: if isOwner(userId) && isValidId(setId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(setId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'name', 'loopStartMs', 'loopEndMs', 'comparisonFocus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'projectId', 'name', 'trackAId', 'trackBId', 'loopStartMs', 'loopEndMs', 'comparisonFocus', 'createdAt', 'updatedAt']) &&
+                       isValidSoundLabSet(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(setId) &&
+                       isValidSoundLabSet(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'projectId', 'name', 'trackAId', 'trackBId', 'loopStartMs', 'loopEndMs', 'comparisonFocus', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(setId);
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(setId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(setId) && isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'setId', 'timestampMs', 'category', 'noteText', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'setId', 'trackId', 'timestampMs', 'category', 'sectionTag', 'noteText', 'createdAt', 'updatedAt']) &&
+                         isValidSoundLabNote(incoming(), userId, setId);
+        allow update: if isOwner(userId) && isValidId(setId) && isValidId(noteId) &&
+                         isValidSoundLabNote(incoming(), userId, setId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['trackId', 'timestampMs', 'category', 'sectionTag', 'noteText', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(setId) && isValidId(noteId);
+      }
+    }
+
+    match /users/{userId}/albums/{albumId} {
+      allow get: if isOwner(userId) && isValidId(albumId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(albumId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'catalogueGroup', 'title', 'releaseFormat', 'status', 'targetTrackCount', 'trackIds', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'catalogueGroup', 'title', 'releaseFormat', 'status', 'concept', 'description', 'albumNotes', 'artworkNotes', 'releaseNotes', 'targetTrackCount', 'themes', 'songThemeMap', 'trackIds', 'referenceTrackIds', 'createdAt', 'updatedAt']) &&
+                       isValidAlbum(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(albumId) &&
+                       isValidAlbum(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'catalogueGroup', 'title', 'releaseFormat', 'status', 'concept', 'description', 'albumNotes', 'artworkNotes', 'releaseNotes', 'targetTrackCount', 'themes', 'songThemeMap', 'trackIds', 'referenceTrackIds', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(albumId);
+
+      // Append-only immutable Album tracklist sequence & edition snapshots
+      match /versions/{versionId} {
+        allow get: if isOwner(userId) && isValidId(albumId) && isValidId(versionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(albumId) && isValidId(versionId) &&
+                         incoming().keys().hasAll(['userId', 'albumId', 'versionNumber', 'editionLabel', 'trackIdsSnapshot', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'albumId', 'versionNumber', 'editionLabel', 'trackIdsSnapshot', 'notes', 'createdAt']) &&
+                         isValidAlbumVersion(incoming(), userId, albumId);
+        allow update, delete: if false;
+      }
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(projectId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'catalogueGroup', 'releaseType', 'title', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'albumId', 'catalogueGroup', 'releaseType', 'songStatus', 'title', 'concept', 'currentLyrics', 'songStructure', 'instrumentalDirection', 'vocalDirection', 'productionDirection', 'notes', 'referenceTrackIds', 'crossoverUniverseIds', 'targetBpm', 'targetKey', 'demoCount', 'revisionCount', 'estimatedDurationMs', 'arScores', 'arStrengths', 'arWeaknesses', 'arOpportunities', 'arGenrePositioning', 'arReferenceComparisons', 'arRepeatListen', 'arReleaseReadiness', 'arHonestAssessment', 'createdAt', 'updatedAt']) &&
+                       isValidProject(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(projectId) &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'albumId', 'catalogueGroup', 'releaseType', 'songStatus', 'title', 'concept', 'currentLyrics', 'songStructure', 'instrumentalDirection', 'vocalDirection', 'productionDirection', 'notes', 'referenceTrackIds', 'crossoverUniverseIds', 'targetBpm', 'targetKey', 'demoCount', 'revisionCount', 'estimatedDurationMs', 'arScores', 'arStrengths', 'arWeaknesses', 'arOpportunities', 'arGenrePositioning', 'arReferenceComparisons', 'arRepeatListen', 'arReleaseReadiness', 'arHonestAssessment', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      // Append-only immutable Lyric Revisions: never overwrite or delete earlier versions
+      match /revisions/{revisionId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(revisionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(projectId) && isValidId(revisionId) &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'versionNumber', 'label', 'lyricsText', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'versionNumber', 'label', 'lyricsText', 'changeNote', 'createdAt']) &&
+                         isValidLyricRevision(incoming(), userId, projectId);
+        allow update, delete: if false;
+      }
+
+      // Original Demo Takes: preserve original file reference (cannot overwrite existing demo file path)
+      match /demos/{demoId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(demoId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(projectId) && isValidId(demoId) &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'title', 'takeType', 'localFilePath', 'durationMs', 'lockedOriginal', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'title', 'takeType', 'localFilePath', 'durationMs', 'bpmAtRecording', 'lockedOriginal', 'createdAt']) &&
+                         isValidDemoTake(incoming(), userId, projectId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(demoId);
+      }
+    }
+
+    match /users/{userId}/influences/{influenceId} {
+      allow get: if isOwner(userId) && isValidId(influenceId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(influenceId) &&
+                       incoming().keys().hasAll(['userId', 'universeId', 'artistName', 'characteristicTags', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'universeId', 'artistName', 'albumOrSong', 'characteristicTags', 'vocalStyleTags', 'guitarToneTags', 'structureNotes', 'studyNotes', 'createdAt', 'updatedAt']) &&
+                       isValidInfluence(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(influenceId) &&
+                       isValidInfluence(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['universeId', 'artistName', 'albumOrSong', 'characteristicTags', 'vocalStyleTags', 'guitarToneTags', 'structureNotes', 'studyNotes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(influenceId);
+    }
+  }
+}
