@@ -14,15 +14,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,15 +56,15 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
-import com.example.ui.theme.CanvasBlack
-import com.example.ui.theme.ConsoleBorder
-import com.example.ui.theme.ElectricViolet
-import com.example.ui.theme.ElevatedConsole
-import com.example.ui.theme.LuminousLavender
+import com.example.ui.theme.ChromeBorder
+import com.example.ui.theme.DisplaySurface
+import com.example.ui.theme.GunmetalCard
+import com.example.ui.theme.PitAsphalt
 import com.example.ui.theme.PrimaryInk
 import com.example.ui.theme.SecondaryInk
-import com.example.ui.theme.SignalRed
-import com.example.ui.theme.TelemetryCyan
+import com.example.ui.theme.SignalCoral
+import com.example.ui.theme.SpectraBlue
+import com.example.ui.theme.TrackOrange
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -200,18 +200,18 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(CanvasBlack)
+            .background(PitAsphalt)
             .statusBarsPadding()
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(id = R.drawable.img_hero_cosmos),
+            painter = painterResource(id = R.drawable.img_garage_hero),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
-                .alpha(0.28f),
+                .alpha(0.32f),
         )
         Box(
             modifier = Modifier
@@ -219,9 +219,9 @@ fun AuthScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            CanvasBlack.copy(alpha = 0.65f),
-                            CanvasBlack.copy(alpha = 0.92f),
-                            CanvasBlack,
+                            PitAsphalt.copy(alpha = 0.55f),
+                            PitAsphalt.copy(alpha = 0.90f),
+                            PitAsphalt,
                         )
                     )
                 )
@@ -236,66 +236,67 @@ fun AuthScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(76.dp)
+                    .size(78.dp)
                     .clip(CircleShape)
-                    .background(ElevatedConsole)
-                    .border(1.5.dp, ElectricViolet.copy(alpha = 0.7f), CircleShape),
+                    .background(DisplaySurface)
+                    .border(2.dp, TrackOrange, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.GraphicEq,
-                    contentDescription = "Intraverse logo",
-                    tint = LuminousLavender,
-                    modifier = Modifier.size(38.dp),
+                    imageVector = Icons.Rounded.DirectionsCar,
+                    contentDescription = "Diecast Vault logo",
+                    tint = TrackOrange,
+                    modifier = Modifier.size(40.dp),
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
             Text(
-                text = "INTRAVERSE",
+                text = "DIECAST VAULT",
                 style = MaterialTheme.typography.displayLarge,
                 color = PrimaryInk,
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Your Music. Your Universe.",
+                text = "Scan Batches. Count Fast. Track Value.",
                 style = MaterialTheme.typography.titleLarge,
-                color = LuminousLavender,
+                color = TrackOrange,
+                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "A songwriter's operating system: study, organize, write, record, and evolve original music without blending your creative worlds.",
+                text = "Photograph loose or carded Hot Wheels in groups of 20–50, verify baseplates, catch duplicates, and track market value & profit automatically.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = SecondaryInk,
                 textAlign = TextAlign.Center,
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(26.dp))
 
             Surface(
-                color = ElevatedConsole.copy(alpha = 0.9f),
+                color = GunmetalCard.copy(alpha = 0.92f),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, ConsoleBorder, RoundedCornerShape(16.dp)),
+                    .border(1.dp, ChromeBorder, RoundedCornerShape(16.dp)),
             ) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Lock,
                             contentDescription = null,
-                            tint = TelemetryCyan,
+                            tint = SpectraBlue,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = "PRIVATE CREATOR VAULT",
+                            text = "CLOUD GARAGE SYNC",
                             style = MaterialTheme.typography.labelMedium,
-                            color = TelemetryCyan,
+                            color = SpectraBlue,
                         )
                     }
                     Text(
-                        text = "Sign in with Google to persist your Songwriting Studio lyric revisions, Sound Lab notes, Musical Universes, and Playlists across devices. Local audio files stay private on your device.",
+                        text = "Sign in with Google so your scanned castings, duplicate counts, storage bins, verified comps, and sales profit stay backed up across devices.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = SecondaryInk,
                     )
@@ -307,12 +308,12 @@ fun AuthScreen(
                 Text(
                     text = errorMessage ?: "",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = SignalRed,
+                    color = SignalCoral,
                     textAlign = TextAlign.Center,
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(26.dp))
 
             Button(
                 onClick = {
@@ -339,7 +340,7 @@ fun AuthScreen(
                 enabled = !isLoading,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = ElectricViolet,
+                    containerColor = TrackOrange,
                     contentColor = PrimaryInk,
                 ),
                 modifier = Modifier

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Intraverse"
+rootProject.name = "DiecastVault"
 
 include(":app")

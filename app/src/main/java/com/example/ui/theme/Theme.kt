@@ -7,35 +7,37 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val IntraverseDarkColorScheme = darkColorScheme(
-    primary = ElectricViolet,
+private val DiecastDarkColorScheme = darkColorScheme(
+    primary = TrackOrange,
     onPrimary = PrimaryInk,
-    primaryContainer = VioletWash,
-    onPrimaryContainer = LuminousLavender,
-    secondary = TelemetryCyan,
-    onSecondary = CanvasBlack,
-    secondaryContainer = ElevatedConsole,
-    onSecondaryContainer = TelemetryCyan,
-    tertiary = RecordingAmber,
-    onTertiary = CanvasBlack,
-    background = CanvasBlack,
+    primaryContainer = TrackOrangeSoft,
+    onPrimaryContainer = TrackOrange,
+    secondary = SpectraBlue,
+    onSecondary = PitAsphalt,
+    secondaryContainer = SpectraBlueSoft,
+    onSecondaryContainer = SpectraBlue,
+    tertiary = SpectraGold,
+    onTertiary = PitAsphalt,
+    tertiaryContainer = SpectraGoldSoft,
+    onTertiaryContainer = SpectraGold,
+    background = PitAsphalt,
     onBackground = PrimaryInk,
-    surface = StudioSurface,
+    surface = DisplaySurface,
     onSurface = PrimaryInk,
-    surfaceVariant = ConsoleCard,
+    surfaceVariant = GunmetalCard,
     onSurfaceVariant = SecondaryInk,
-    surfaceContainerLowest = CanvasBlack,
-    surfaceContainerLow = StudioSurface,
-    surfaceContainer = ElevatedConsole,
-    surfaceContainerHigh = ConsoleCard,
-    surfaceContainerHighest = ConsoleBorder,
-    outline = ConsoleBorder,
-    outlineVariant = ConsoleCard,
-    error = SignalRed,
+    surfaceContainerLowest = PitAsphalt,
+    surfaceContainerLow = DisplaySurface,
+    surfaceContainer = GunmetalCard,
+    surfaceContainerHigh = GunmetalCard,
+    surfaceContainerHighest = ChromeBorder,
+    outline = ChromeBorder,
+    outlineVariant = GunmetalCard,
+    error = SignalCoral,
     onError = PrimaryInk,
 )
 
-val IntraverseShapes = Shapes(
+val DiecastShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
@@ -44,13 +46,13 @@ val IntraverseShapes = Shapes(
 )
 
 @Composable
-fun IntraverseTheme(
+fun DiecastVaultTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = IntraverseDarkColorScheme,
-        typography = IntraverseTypography,
-        shapes = IntraverseShapes,
+        colorScheme = DiecastDarkColorScheme,
+        typography = DiecastTypography,
+        shapes = DiecastShapes,
         content = content,
     )
 }

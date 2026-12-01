@@ -1,332 +1,222 @@
 {
   "entities": {
-    "MusicalUniverse": {
-      "title": "MusicalUniverse",
-      "description": "Independent creative musical universe with isolated library, references, and creative rules.",
+    "StorageBin": {
+      "title": "StorageBin",
+      "description": "A physical container, display case, wall pegboard, or carry tote used to sort and store Hot Wheels cars.",
       "type": "object",
       "properties": {
-        "userId": { "type": "string" },
-        "name": { "type": "string" },
-        "slug": { "type": "string" },
-        "description": { "type": "string" },
-        "rulesSummary": { "type": "string" },
-        "exclusions": { "type": "array" },
-        "protectedUniverse": { "type": "boolean" },
-        "systemDefault": { "type": "boolean" },
-        "accentHex": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the bin or case (1..80 chars)."
+        },
+        "binType": {
+          "type": "string",
+          "enum": ["DISPLAY_CASE", "TOTE_BOX", "CARDED_WALL", "TRACK_BIN", "TRADE_CASE", "OTHER"],
+          "description": "Type of storage container."
+        },
+        "locationNote": {
+          "type": "string",
+          "description": "Optional room, shelf, or rack note (max 200 chars)."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Optional accent color hex string (max 16 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
       },
-      "required": ["userId", "name", "slug", "protectedUniverse", "systemDefault", "createdAt", "updatedAt"]
+      "required": ["userId", "name", "binType", "createdAt", "updatedAt"]
     },
-    "TrackMetadata": {
-      "title": "TrackMetadata",
-      "description": "User track metadata, universe assignment, tags, and PCM audio analysis telemetry.",
+    "HotWheelsCar": {
+      "title": "HotWheelsCar",
+      "description": "A cataloged Hot Wheels or diecast car stack with quantity, variation, base verification, condition, bin assignment, and value source.",
       "type": "object",
       "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "localUri": { "type": "string" },
-        "title": { "type": "string" },
-        "artist": { "type": "string" },
-        "album": { "type": "string" },
-        "genre": { "type": "string" },
-        "durationMs": { "type": "integer" },
-        "folderPath": { "type": "string" },
-        "favorite": { "type": "boolean" },
-        "playCount": { "type": "integer" },
-        "lastPlayedAtMs": { "type": "integer" },
-        "bpm": { "type": "number" },
-        "musicalKey": { "type": "string" },
-        "energyScore": { "type": "number" },
-        "energyLevel": { "type": "string", "enum": ["UNANALYZED", "LOW", "MID", "HIGH"] },
-        "bpmSource": { "type": "string", "enum": ["UNAVAILABLE", "DETECTED", "MANUAL"] },
-        "keySource": { "type": "string", "enum": ["UNAVAILABLE", "DETECTED", "MANUAL"] },
-        "energySource": { "type": "string", "enum": ["UNAVAILABLE", "DETECTED", "MANUAL"] },
-        "guitarTuning": { "type": "string" },
-        "timeSignature": { "type": "string" },
-        "characteristicTags": { "type": "array" },
-        "lyrics": { "type": "string" },
-        "notes": { "type": "string" },
-        "bundledAsset": { "type": "boolean" },
-        "songIdentityId": { "type": "string" },
-        "recordingFingerprintId": { "type": "string" },
-        "identityLayer": { "type": "string", "enum": ["UNLINKED", "SAME_RECORDING", "SAME_SONG_DIFFERENT_RECORDING", "SIMILAR_SONG"] },
-        "versionType": { "type": "string", "enum": ["ORIGINAL", "REMIX", "EXTENDED_MIX", "RADIO_EDIT", "LIVE", "ACOUSTIC", "COVER", "INSTRUMENTAL", "KARAOKE", "REMASTER", "SPED_UP", "SLOWED_REVERB", "ALTERNATE_RECORDING", "DEMO", "EXPLICIT_EDIT", "CLEAN_EDIT"] },
-        "familyRole": { "type": "string", "enum": ["RECORDINGS", "LIVE", "EXPORTS", "REFERENCES"] },
-        "confidenceTier": { "type": "string", "enum": ["AUTOMATIC", "SUGGESTED_MATCH", "MANUAL_REVIEW"] },
-        "versionConfidence": { "type": "number" },
-        "versionMatchStatus": { "type": "string", "enum": ["UNSCANNED", "AUTO_GROUPED", "SUGGESTED", "MANUAL_REVIEW", "CONFIRMED", "REJECTED"] },
-        "evolutionStage": { "type": "string" },
-        "audioFingerprintHex": { "type": "string" },
-        "chromaSignature": { "type": "string" },
-        "composer": { "type": "string" },
-        "isrc": { "type": "string" },
-        "musicBrainzRecordingId": { "type": "string" },
-        "musicBrainzWorkId": { "type": "string" },
-        "detectionMethodSummary": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "castingName": {
+          "type": "string",
+          "description": "Car casting/model name (1..120 chars)."
+        },
+        "make": {
+          "type": "string",
+          "description": "Optional automaker or brand (max 60 chars)."
+        },
+        "series": {
+          "type": "string",
+          "description": "Optional sub-series or mix name (max 100 chars)."
+        },
+        "seriesLine": {
+          "type": "string",
+          "enum": ["MAINLINE", "TREASURE_HUNT", "SUPER_TREASURE_HUNT", "PREMIUM", "RLC", "SILVER_SERIES", "VINTAGE_REDLINE"],
+          "description": "Hot Wheels tier or rarity classification."
+        },
+        "releaseYear": {
+          "type": "integer",
+          "description": "Optional release year (1968..2030)."
+        },
+        "color": {
+          "type": "string",
+          "description": "Optional paint color or livery (max 60 chars)."
+        },
+        "variation": {
+          "type": "string",
+          "description": "Optional wheel, tampo, base, or error variation (max 100 chars)."
+        },
+        "baseCode": {
+          "type": "string",
+          "description": "Optional chassis base stamp code (e.g. T14, Malaysia) (max 60 chars)."
+        },
+        "baseVerified": {
+          "type": "boolean",
+          "description": "True if confirmed via underside chassis photo verification."
+        },
+        "needsVerification": {
+          "type": "boolean",
+          "description": "True if AI flagged the car for underside baseplate verification."
+        },
+        "packagingType": {
+          "type": "string",
+          "enum": ["CARDED", "LOOSE"],
+          "description": "Whether the car is sealed on card or loose."
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["MINT", "NEAR_MINT", "GOOD", "PLAYED"],
+          "description": "Physical condition of car/packaging."
+        },
+        "disposition": {
+          "type": "string",
+          "enum": ["KEEP", "TRADE", "SELL", "UNSORTED"],
+          "description": "Sorting triage disposition."
+        },
+        "sellingStrategy": {
+          "type": "string",
+          "enum": ["HOLD_KEEP", "INDIVIDUAL_LISTING", "BULK_LOT"],
+          "description": "Recommended or chosen selling approach (individual vs bulk lot vs hold)."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Number of owned duplicates in this exact stack (1..10000)."
+        },
+        "unitValueCents": {
+          "type": "integer",
+          "description": "Market value per car in USD cents (0..100000000)."
+        },
+        "costPaidCents": {
+          "type": "integer",
+          "description": "Optional purchase cost paid per car in USD cents (0..100000000)."
+        },
+        "soldPriceCents": {
+          "type": "integer",
+          "description": "Optional actual sale price per car in USD cents (0..100000000)."
+        },
+        "soldQuantity": {
+          "type": "integer",
+          "description": "Optional number of units sold (0..10000)."
+        },
+        "valueSource": {
+          "type": "string",
+          "enum": ["ESTIMATED", "VERIFIED_COMP", "MANUAL"],
+          "description": "Distinguishes AI-estimated value from verified market comps."
+        },
+        "compSourceNote": {
+          "type": "string",
+          "description": "Optional source label for verified comp (e.g. eBay Sold Comps) (max 160 chars)."
+        },
+        "binId": {
+          "type": "string",
+          "description": "Optional assigned StorageBin document ID (max 128 chars)."
+        },
+        "binName": {
+          "type": "string",
+          "description": "Optional denormalized bin name for display (max 80 chars)."
+        },
+        "aiConfidenceNote": {
+          "type": "string",
+          "description": "Optional AI identification or valuation note (max 300 chars)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional collector notes (max 1000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
       },
-      "required": ["userId", "universeId", "title", "favorite", "playCount", "energyLevel", "bpmSource", "keySource", "energySource", "createdAt", "updatedAt"]
+      "required": ["userId", "castingName", "seriesLine", "baseVerified", "needsVerification", "packagingType", "condition", "disposition", "sellingStrategy", "quantity", "unitValueCents", "valueSource", "createdAt", "updatedAt"]
     },
-    "SongIdentity": {
-      "title": "SongIdentity",
-      "description": "Song Identity & Song Family container unifying versions, recordings, related Layer 3 songs, and Creative Evolution timeline.",
+    "ScanSession": {
+      "title": "ScanSession",
+      "description": "Immutable log of an AI batch photo scan or text batch count.",
       "type": "object",
       "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "projectId": { "type": "string" },
-        "canonicalTitle": { "type": "string" },
-        "primaryArtist": { "type": "string" },
-        "canonicalTrackId": { "type": "string" },
-        "composer": { "type": "string" },
-        "musicalWorkId": { "type": "string" },
-        "familyNotes": { "type": "string" },
-        "evolutionSummary": { "type": "string" },
-        "evolutionStages": { "type": "array" },
-        "relatedSongLinks": { "type": "array" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Batch label (1..120 chars)."
+        },
+        "totalCounted": {
+          "type": "integer",
+          "description": "Total cars counted in the batch (0..10000)."
+        },
+        "totalEstimatedValueCents": {
+          "type": "integer",
+          "description": "Total estimated USD cents across counted cars."
+        },
+        "binName": {
+          "type": "string",
+          "description": "Optional target bin name (max 80 chars)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional AI scene summary (max 500 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        }
       },
-      "required": ["userId", "universeId", "canonicalTitle", "createdAt", "updatedAt"]
-    },
-    "PlaylistCollection": {
-      "title": "PlaylistCollection",
-      "description": "User playlist, custom nested collection, or deliberate crossover collection.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "crossover": { "type": "boolean" },
-        "collectionType": { "type": "string", "enum": ["PLAYLIST", "COLLECTION"] },
-        "parentCollectionId": { "type": "string" },
-        "name": { "type": "string" },
-        "description": { "type": "string" },
-        "trackIds": { "type": "array" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "universeId", "crossover", "collectionType", "name", "trackIds", "createdAt", "updatedAt"]
-    },
-    "SoundLabSet": {
-      "title": "SoundLabSet",
-      "description": "Intraverse Sound Lab A/B comparison and looping reference session.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "projectId": { "type": "string" },
-        "name": { "type": "string" },
-        "trackAId": { "type": "string" },
-        "trackBId": { "type": "string" },
-        "loopStartMs": { "type": "integer" },
-        "loopEndMs": { "type": "integer" },
-        "comparisonFocus": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "universeId", "name", "loopStartMs", "loopEndMs", "comparisonFocus", "createdAt", "updatedAt"]
-    },
-    "SoundLabNote": {
-      "title": "SoundLabNote",
-      "description": "Timestamped Sound Lab study note categorized by musical element.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "setId": { "type": "string" },
-        "trackId": { "type": "string" },
-        "timestampMs": { "type": "integer" },
-        "category": { "type": "string", "enum": ["GUITARS", "DRUMS", "VOCALS", "MELODIES", "BREAKDOWNS", "PRODUCTION", "SONGWRITING"] },
-        "sectionTag": { "type": "string" },
-        "noteText": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "setId", "timestampMs", "category", "noteText", "createdAt", "updatedAt"]
-    },
-    "AlbumWorkspace": {
-      "title": "AlbumWorkspace",
-      "description": "Album or EP creative workspace uniting tracks, sequencing, themes, notes, and readiness.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "catalogueGroup": { "type": "string" },
-        "title": { "type": "string" },
-        "releaseFormat": { "type": "string", "enum": ["EP", "ALBUM", "MIXTAPE", "COMPILATION"] },
-        "status": { "type": "string", "enum": ["CONCEPT", "WRITING", "PRE_PRODUCTION", "RECORDING", "MIXING", "MASTERED", "RELEASED"] },
-        "concept": { "type": "string" },
-        "description": { "type": "string" },
-        "albumNotes": { "type": "string" },
-        "artworkNotes": { "type": "string" },
-        "releaseNotes": { "type": "string" },
-        "targetTrackCount": { "type": "integer" },
-        "themes": { "type": "array" },
-        "songThemeMap": { "type": "object" },
-        "trackIds": { "type": "array" },
-        "referenceTrackIds": { "type": "array" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "universeId", "catalogueGroup", "title", "releaseFormat", "status", "targetTrackCount", "trackIds", "createdAt", "updatedAt"]
-    },
-    "AlbumVersion": {
-      "title": "AlbumVersion",
-      "description": "Immutable append-only tracklist sequence and edition snapshot for an Album.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "albumId": { "type": "string" },
-        "versionNumber": { "type": "integer" },
-        "editionLabel": { "type": "string" },
-        "trackIdsSnapshot": { "type": "array" },
-        "notes": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "albumId", "versionNumber", "editionLabel", "trackIdsSnapshot", "createdAt"]
-    },
-    "SongwritingProject": {
-      "title": "SongwritingProject",
-      "description": "Original songwriting project with separated creative elements and 13-point self-evaluation.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "albumId": { "type": "string" },
-        "catalogueGroup": { "type": "string" },
-        "releaseType": { "type": "string", "enum": ["SINGLE", "EP", "ALBUM", "UNRELEASED", "INSTRUMENTAL", "DEMO", "ALTERNATE", "ARCHIVED"] },
-        "songStatus": { "type": "string", "enum": ["DRAFT", "IN_PROGRESS", "COMPLETE"] },
-        "title": { "type": "string" },
-        "concept": { "type": "string" },
-        "currentLyrics": { "type": "string" },
-        "songStructure": { "type": "string" },
-        "instrumentalDirection": { "type": "string" },
-        "vocalDirection": { "type": "string" },
-        "productionDirection": { "type": "string" },
-        "notes": { "type": "string" },
-        "referenceTrackIds": { "type": "array" },
-        "crossoverUniverseIds": { "type": "array" },
-        "targetBpm": { "type": "integer" },
-        "targetKey": { "type": "string" },
-        "demoCount": { "type": "integer" },
-        "revisionCount": { "type": "integer" },
-        "estimatedDurationMs": { "type": "integer" },
-        "arScores": { "type": "array" },
-        "arStrengths": { "type": "string" },
-        "arWeaknesses": { "type": "string" },
-        "arOpportunities": { "type": "string" },
-        "arGenrePositioning": { "type": "string" },
-        "arReferenceComparisons": { "type": "string" },
-        "arRepeatListen": { "type": "string" },
-        "arReleaseReadiness": { "type": "string" },
-        "arHonestAssessment": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "universeId", "catalogueGroup", "releaseType", "title", "createdAt", "updatedAt"]
-    },
-    "LyricRevision": {
-      "title": "LyricRevision",
-      "description": "Immutable append-only lyric revision snapshot.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "projectId": { "type": "string" },
-        "versionNumber": { "type": "integer" },
-        "label": { "type": "string" },
-        "lyricsText": { "type": "string" },
-        "changeNote": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "projectId", "versionNumber", "label", "lyricsText", "createdAt"]
-    },
-    "DemoTake": {
-      "title": "DemoTake",
-      "description": "Recorded vocal or instrumental demo linked to a songwriting project.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "projectId": { "type": "string" },
-        "title": { "type": "string" },
-        "takeType": { "type": "string", "enum": ["VOCAL", "INSTRUMENTAL", "FULL_DEMO", "ALT_MIX"] },
-        "localFilePath": { "type": "string" },
-        "durationMs": { "type": "integer" },
-        "bpmAtRecording": { "type": "integer" },
-        "lockedOriginal": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "projectId", "title", "takeType", "localFilePath", "durationMs", "lockedOriginal", "createdAt"]
-    },
-    "InfluenceEntry": {
-      "title": "InfluenceEntry",
-      "description": "Searchable artist/album/song influence record categorized by musical characteristics.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "universeId": { "type": "string" },
-        "artistName": { "type": "string" },
-        "albumOrSong": { "type": "string" },
-        "characteristicTags": { "type": "array" },
-        "vocalStyleTags": { "type": "array" },
-        "guitarToneTags": { "type": "array" },
-        "structureNotes": { "type": "string" },
-        "studyNotes": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "universeId", "artistName", "characteristicTags", "createdAt", "updatedAt"]
+      "required": ["userId", "title", "totalCounted", "totalEstimatedValueCents", "createdAt"]
     }
   },
   "firestore": {
-    "/users/{userId}/universes/{universeId}": {
-      "schema": { "$ref": "#/entities/MusicalUniverse" },
-      "description": "Isolated musical universes per user."
+    "/users/{userId}/bins/{binId}": {
+      "schema": { "$ref": "#/entities/StorageBin" },
+      "description": "User-owned storage bins and display cases."
     },
-    "/users/{userId}/tracks/{trackId}": {
-      "schema": { "$ref": "#/entities/TrackMetadata" },
-      "description": "User library metadata, favorites, tags, audio metrics, and Smart Version Detection links."
+    "/users/{userId}/cars/{carId}": {
+      "schema": { "$ref": "#/entities/HotWheelsCar" },
+      "description": "User-owned Hot Wheels car inventory entries."
     },
-    "/users/{userId}/songIdentities/{identityId}": {
-      "schema": { "$ref": "#/entities/SongIdentity" },
-      "description": "Song Identity & Song Family containers unifying versions, related Layer 3 songs, and Creative Evolution."
-    },
-    "/users/{userId}/playlists/{playlistId}": {
-      "schema": { "$ref": "#/entities/PlaylistCollection" },
-      "description": "User playlists, nested collections, and crossover workspaces."
-    },
-    "/users/{userId}/soundLabSets/{setId}": {
-      "schema": { "$ref": "#/entities/SoundLabSet" },
-      "description": "Sound Lab A/B comparison & loop sessions."
-    },
-    "/users/{userId}/soundLabSets/{setId}/notes/{noteId}": {
-      "schema": { "$ref": "#/entities/SoundLabNote" },
-      "description": "Timestamped Sound Lab study notes."
-    },
-    "/users/{userId}/albums/{albumId}": {
-      "schema": { "$ref": "#/entities/AlbumWorkspace" },
-      "description": "Album and EP creative workspaces per user."
-    },
-    "/users/{userId}/albums/{albumId}/versions/{versionId}": {
-      "schema": { "$ref": "#/entities/AlbumVersion" },
-      "description": "Immutable album tracklist sequence snapshots."
-    },
-    "/users/{userId}/projects/{projectId}": {
-      "schema": { "$ref": "#/entities/SongwritingProject" },
-      "description": "Songwriting Studio & Original Music Catalogue projects."
-    },
-    "/users/{userId}/projects/{projectId}/revisions/{revisionId}": {
-      "schema": { "$ref": "#/entities/LyricRevision" },
-      "description": "Immutable lyric revision history."
-    },
-    "/users/{userId}/projects/{projectId}/demos/{demoId}": {
-      "schema": { "$ref": "#/entities/DemoTake" },
-      "description": "Recorded vocal/instrumental demo takes."
-    },
-    "/users/{userId}/influences/{influenceId}": {
-      "schema": { "$ref": "#/entities/InfluenceEntry" },
-      "description": "Influence Engine entries per universe."
+    "/users/{userId}/scanSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ScanSession" },
+      "description": "User-owned AI photo/batch scan history log."
     }
   }
 }
